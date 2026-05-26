@@ -1,6 +1,6 @@
 # Radio ML Research Read Me
 Overview of Project
-Build a transformer which takes timed radio data cubes with a 4-D tensor(time,x,y,frequency). The model then learns how small changes in the spatial and spectral signatures of emission regions change through time. This will allow the model to resolve missing data of space, frequency, or time and make a representation of behavior in star forming regions.
+Build a transformer which takes timed radio data cubes with a 3-D tensor(x,y,frequency). The model then learns how small changes in the spatial and spectral signatures of emission regions change through time. This will allow the model to resolve missing data of space, frequency, or time and make a representation of behavior in star forming regions.
 
 Objective of project
 Design a spatio temporal transformer that learns temporal continuity in radio spectral cubes using the self supervised method. We can then compare to a baseline 3D CNN for fair comparison.
@@ -39,15 +39,3 @@ Must reconstruct OG voxel values of the hidden patches.
 Will need L1 loss.
 On top of this time-index prediction will be used as an additional target.
 Giving the model cubes from certain times and ask for the model to predict
-
-\section{Evaluation metrics=What we are checking works at the end of the project(For Marvellous to read.\emoji{ninja})}
-Check if reconstruction preserves spectral line profiles, flux in regions and brightness values. Should learn temporal changes so it shouldn't invent something unrealistic from 1 step to another. Should also classify certain cubes with similarities together.
-Visual clustering
-\section{Compute plan}
-Need access to 1 NVIDIA V100 32GB
-With model size of 20-40M parameters
-Small patch sizes so a few hundred tokens per cubes
-Batch size of 3 cubes
-With 5 epoch training 
-Frequency bands should be representative for the 20-40000 cubes for the training
-1 step will be 4 cubes.
