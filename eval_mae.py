@@ -106,10 +106,6 @@ def main():
     model = src.mae_model.build_model(device)
 
     ckpt = torch.load("checkpoints/mae_best.pt", map_location=device)
-    state = ckpt["model"]
-    model.enc_pos = torch.nn.Parameter(torch.zeros_like(state["enc_pos"], device=device))
-    model.dec_pos = torch.nn.Parameter(torch.zeros_like(state["dec_pos"], device=device))
-
     missing, unexpected = model.load_state_dict(ckpt["model"], strict=True)
     print("loaded checkpoint:", "checkpoints/mae_best.pt")
     print("missing keys:", missing)

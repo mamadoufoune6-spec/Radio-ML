@@ -2,6 +2,7 @@ import torch
 import torch.nn as nn
 from einops import repeat
 import src.tokeniser
+from src.positional_embedding import build_3d_sincos_pos_embed
 from timm.models.vision_transformer import Block
 # --- helper: gather along token dimension (dim=1) for (B,N,C) sequences
 def take_indexes(sequences: torch.Tensor, indexes: torch.Tensor) -> torch.Tensor:
@@ -40,6 +41,7 @@ class MAE_BlockA(nn.Module):
         dec_heads: int = 8,
         mlp_ratio: float = 4.0,
         patch_size=(4, 8, 8),
+        cube_size=(64, 128, 128),
         in_chans: int = 1,
         vit_block_cls=None,                  # e.g. from timm.models.vision_transformer import Block
     ):
@@ -59,11 +61,16 @@ class MAE_BlockA(nn.Module):
         self.dec_dim = dec_dim
 
         pF, pH, pW = patch_size
+        F, H, W = cube_size
+        if F % pF != 0 or H % pH != 0 or W % pW != 0:
+            raise ValueError(f"cube_size {cube_size} must be divisible by patch_size {patch_size}")
+
+        self.patch_grid = (F // pF, H // pH, W // pW)
+        self.num_patches = self.patch_grid[0] * self.patch_grid[1] * self.patch_grid[2]
         self.patch_dim = pF * pH * pW * in_chans  # 256 for (4,8,8) with 1 channel
 
-        # pos embeddings created lazily when N known
-        self.enc_pos = None   # (1, N, enc_dim)
-        self.dec_pos = None   # (1, N, dec_dim)
+        self.register_buffer("enc_pos", build_3d_sincos_pos_embed(self.patch_grid, enc_dim))
+        self.register_buffer("dec_pos", build_3d_sincos_pos_embed(self.patch_grid, dec_dim))
 
         # encoder -> decoder projection
         self.enc_to_dec = nn.Linear(enc_dim, dec_dim)
@@ -81,14 +88,6 @@ class MAE_BlockA(nn.Module):
 
         # prediction head: token -> flattened patch voxels
         self.pred_head = nn.Linear(dec_dim, self.patch_dim)
-
-    def _init_pos(self, N: int, device):
-        if self.enc_pos is None or self.enc_pos.shape[1] != N:
-            self.enc_pos = nn.Parameter(torch.zeros(1, N, self.enc_dim, device=device))
-            nn.init.normal_(self.enc_pos, std=0.02)
-        if self.dec_pos is None or self.dec_pos.shape[1] != N:
-            self.dec_pos = nn.Parameter(torch.zeros(1, N, self.dec_dim, device=device))
-            nn.init.normal_(self.dec_pos, std=0.02)
 
     @torch.no_grad()
     def _compute_keep(self, N: int) -> int:
@@ -110,9 +109,13 @@ class MAE_BlockA(nn.Module):
         # 1) tokenise
         patches = self.tokeniser(x)  # (B, N, enc_dim)
         B, N, C = patches.shape
-        self._init_pos(N, patches.device)
+        if N != self.num_patches:
+            raise ValueError(
+                f"Expected {self.num_patches} patches for cube_size/patch_size grid "
+                f"{self.patch_grid}, got {N}. Pass matching cube_size to build_model."
+            )
 
-        patches=s = patches + self.enc_pos
+        patches = patches + self.enc_pos.to(device=patches.device, dtype=patches.dtype)
 
         # 2) shuffle + keep visible
         visible, forward_indexes, backward_indexes = self.patchshuffle(patches)
@@ -134,7 +137,7 @@ class MAE_BlockA(nn.Module):
         dec_tokens = take_indexes(dec_tokens_shuf, backward_indexes)  # (B, N, dec_dim)
 
         # 7) add decoder pos + decode
-        dec_tokens = dec_tokens + self.dec_pos
+        dec_tokens = dec_tokens + self.dec_pos.to(device=dec_tokens.device, dtype=dec_tokens.dtype)
         dec_tokens = self.decoder(dec_tokens)
         dec_tokens = self.dec_norm(dec_tokens)
 
@@ -192,6 +195,7 @@ def mae_loss(pred, target, mask, valid=None):
 def build_model(
     device,
     patch_size=(4, 8, 8),\
+    cube_size=(64, 128, 128),
     enc_dim: int = 192,
     dec_dim: int = 256,
     dec_depth: int = 4,
@@ -208,6 +212,7 @@ def build_model(
         dec_depth=dec_depth,
         dec_heads=dec_heads,
         patch_size=patch_size,
+        cube_size=cube_size,
         in_chans=1,
         vit_block_cls=Block,  # set this to your chosen transformer block class
     ).to(device)

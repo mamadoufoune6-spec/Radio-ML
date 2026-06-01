@@ -2,6 +2,10 @@
 
 import torch
 from torch import nn
+try:
+    from src.positional_embedding import build_3d_sincos_pos_embed
+except ModuleNotFoundError:
+    from positional_embedding import build_3d_sincos_pos_embed
 from timm.models.vision_transformer import Block as ViT_Block
 
 # ----------------------------
@@ -122,12 +126,28 @@ class Tokeniser(nn.Module):
 # ----------------------------
 
 class MAE_encoder(nn.Module):
-    def __init__(self, emb_dim=192, tokeniser=None, num_head=3, depth=12, mask_ratio=0.8):
+    def __init__(
+        self,
+        emb_dim=192,
+        tokeniser=None,
+        num_head=3,
+        depth=12,
+        mask_ratio=0.8,
+        cube_size=(64, 128, 128),
+        patch_size=(4, 8, 8),
+    ):
         super().__init__()
-        self.tokeniser = tokeniser if tokeniser is not None else Tokeniser(emb_dim=emb_dim)
+        self.tokeniser = tokeniser if tokeniser is not None else Tokeniser(emb_dim=emb_dim, patch_size=patch_size)
         self.emb_dim = emb_dim
 
-        self.pos_embedding = None  # created lazily when we know N
+        pF, pH, pW = patch_size
+        F, H, W = cube_size
+        if F % pF != 0 or H % pH != 0 or W % pW != 0:
+            raise ValueError(f"cube_size {cube_size} must be divisible by patch_size {patch_size}")
+
+        self.patch_grid = (F // pF, H // pH, W // pW)
+        self.num_patches = self.patch_grid[0] * self.patch_grid[1] * self.patch_grid[2]
+        self.register_buffer("pos_embedding", build_3d_sincos_pos_embed(self.patch_grid, emb_dim))
         self.layer_norm = nn.LayerNorm(emb_dim)
 
         self.shuffle = patchShuffle(mask_ratio)
@@ -136,10 +156,6 @@ class MAE_encoder(nn.Module):
             ViT_Block(dim=emb_dim, num_heads=num_head, mlp_ratio=4.0)
             for _ in range(depth)
         ])
-
-    def _init_pos_if_needed(self, N, device):
-        if self.pos_embedding is None or self.pos_embedding.shape[1] != N:
-            self.pos_embedding = nn.Parameter(torch.zeros(1, N, self.emb_dim, device=device))
 
     def forward(self, x):
         """
@@ -155,9 +171,13 @@ class MAE_encoder(nn.Module):
             patches = self.tokeniser(x)  # cube -> (B,N,C)
 
         B, N, C = patches.shape
-        self._init_pos_if_needed(N, patches.device)
+        if N != self.num_patches:
+            raise ValueError(
+                f"Expected {self.num_patches} patches for cube_size/patch_size grid "
+                f"{self.patch_grid}, got {N}."
+            )
 
-        patches = patches + self.pos_embedding
+        patches = patches + self.pos_embedding.to(device=patches.device, dtype=patches.dtype)
         #patches, forward_idx, backward_idx = self.shuffle(patches)
         latent = self.layer_norm(self.transformer(patches))
         return latent
@@ -171,12 +191,12 @@ if __name__ == "__main__":
     device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
 
     # cube test (B,1,F,H,W)
-    x = torch.randn(2, 1, 128, 32, 32).to(device)
-    encoder = MAE_encoder().to(device)
-    backward_indexes, latent, forward_indexes = encoder(x)
+    x = torch.randn(2, 1, 8, 16, 16).to(device)
+    encoder = MAE_encoder(emb_dim=24, num_head=3, depth=1, cube_size=(8, 16, 16), patch_size=(4, 8, 8)).to(device)
+    latent = encoder(x)
     print("cube -> latent:", latent.shape)
 
     # token test (B,N,C) should also work (skips tokeniser)
-    tok = torch.randn(2, 100, 192).to(device)
-    backward_indexes, latent, forward_indexes = encoder(tok)
+    tok = torch.randn(2, 8, 24).to(device)
+    latent = encoder(tok)
     print("tokens -> latent:", latent.shape)
