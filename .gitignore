@@ -45,6 +45,8 @@ baseline_runs/*
 !baseline_runs/final_comparison/
 !baseline_runs/final_comparison/README.md
 !baseline_runs/final_comparison/results.csv
+!baseline_runs/final_comparison/results_tables.tex
+!baseline_runs/final_comparison/*_table_metrics.json
 !baseline_runs/physics_retrain_40ep/
 baseline_runs/physics_retrain_40ep/*
 !baseline_runs/physics_retrain_40ep/nca_slice_physics_epoch39_independent_sample.png

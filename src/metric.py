@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import json
+import statistics
 from pathlib import Path
 
 import torch
@@ -200,7 +201,18 @@ class MetricAccumulator:
         self.signal_samples = 0
         self.masked_valid_voxels = 0
         self.signal_voxels = 0
-        self.sums = {name: 0.0 for name in ("mse", "signal_region_mse", "signal_region_mae", "psnr", "ssim")}
+        self.sums = {
+            name: 0.0
+            for name in (
+                "mse",
+                "mae",
+                "signal_region_mse",
+                "signal_region_mae",
+                "psnr",
+                "ssim",
+            )
+        }
+        self.per_sample = []
         self.spectral_correlation_sum = 0.0
         self.spectral_correlation_samples = 0
         self.recon_corr_sum = None
@@ -226,23 +238,34 @@ class MetricAccumulator:
 
             self.samples += 1
             self.masked_valid_voxels += voxel_count
-            self.sums["mse"] += float(masked_mse(recon_i, target_i, eval_i))
-            self.sums["psnr"] += float(psnr(recon_i, target_i, eval_i, data_mask=valid_i))
-            self.sums["ssim"] += float(ssim(recon_i, target_i, eval_i))
+            sample = {
+                "mse": float(masked_mse(recon_i, target_i, eval_i)),
+                "mae": float(masked_mae(recon_i, target_i, eval_i)),
+                "signal_region_mse": None,
+                "signal_region_mae": None,
+                "psnr": float(psnr(recon_i, target_i, eval_i, data_mask=valid_i)),
+                "ssim": float(ssim(recon_i, target_i, eval_i)),
+                "spectral_correlation_mae": None,
+            }
+            for name in ("mse", "mae", "psnr", "ssim"):
+                self.sums[name] += sample[name]
 
             signal_count = int(signal_i.sum().item())
             if signal_count:
                 self.signal_samples += 1
                 self.signal_voxels += signal_count
-                self.sums["signal_region_mse"] += float(masked_mse(recon_i, target_i, signal_i))
-                self.sums["signal_region_mae"] += float(masked_mae(recon_i, target_i, signal_i))
+                sample["signal_region_mse"] = float(masked_mse(recon_i, target_i, signal_i))
+                sample["signal_region_mae"] = float(masked_mae(recon_i, target_i, signal_i))
+                self.sums["signal_region_mse"] += sample["signal_region_mse"]
+                self.sums["signal_region_mae"] += sample["signal_region_mae"]
 
             recon_corr, recon_support = spectral_correlation_matrix(recon_i.float(), eval_i, return_support=True)
             target_corr, target_support = spectral_correlation_matrix(target_i.float(), eval_i, return_support=True)
             common_support = recon_support & target_support
             if common_support.any():
                 corr_mae = (recon_corr - target_corr).abs()[common_support].mean()
-                self.spectral_correlation_sum += float(corr_mae)
+                sample["spectral_correlation_mae"] = float(corr_mae)
+                self.spectral_correlation_sum += sample["spectral_correlation_mae"]
                 self.spectral_correlation_samples += 1
                 if self.include_correlation_matrices:
                     weight = common_support.to(recon_corr.dtype)
@@ -251,6 +274,7 @@ class MetricAccumulator:
                     self.recon_corr_sum = recon_weighted if self.recon_corr_sum is None else self.recon_corr_sum + recon_weighted
                     self.target_corr_sum = target_weighted if self.target_corr_sum is None else self.target_corr_sum + target_weighted
                     self.corr_support_count = weight if self.corr_support_count is None else self.corr_support_count + weight
+            self.per_sample.append(sample)
 
     def compute(self) -> dict[str, object]:
         if self.samples == 0:
@@ -258,6 +282,7 @@ class MetricAccumulator:
 
         metrics: dict[str, object] = {
             "mse": self.sums["mse"] / self.samples,
+            "mae": self.sums["mae"] / self.samples,
             "signal_region_mse": self.sums["signal_region_mse"] / self.signal_samples if self.signal_samples else None,
             "signal_region_mae": self.sums["signal_region_mae"] / self.signal_samples if self.signal_samples else None,
             "psnr": self.sums["psnr"] / self.samples,
@@ -273,6 +298,24 @@ class MetricAccumulator:
             "masked_valid_voxels": self.masked_valid_voxels,
             "signal_voxels": self.signal_voxels,
         }
+        metric_names = (
+            "mse",
+            "mae",
+            "signal_region_mse",
+            "signal_region_mae",
+            "psnr",
+            "ssim",
+            "spectral_correlation_mae",
+        )
+        metrics["sample_standard_deviation"] = {
+            name: (
+                statistics.stdev(values)
+                if len(values := [row[name] for row in self.per_sample if row[name] is not None]) > 1
+                else 0.0
+            )
+            for name in metric_names
+        }
+        metrics["per_sample"] = self.per_sample
         if self.include_correlation_matrices and self.corr_support_count is not None:
             denominator = self.corr_support_count.clamp(min=1)
             metrics["spectral_correlation_matrix"] = (self.recon_corr_sum / denominator).cpu().tolist()

@@ -1,0 +1,70 @@
+{
+  "mse": 1.073238158226013,
+  "mae": 0.4099343419075012,
+  "signal_region_mse": 8.985719108581543,
+  "signal_region_mae": 1.5978306531906128,
+  "psnr": 38.29540100097656,
+  "ssim": 0.9185839295387268,
+  "spectral_correlation_mae": 0.025033764913678168,
+  "samples": 5,
+  "signal_samples": 5,
+  "spectral_correlation_samples": 5,
+  "masked_valid_voxels": 2621440,
+  "signal_voxels": 255006,
+  "sample_standard_deviation": {
+    "mse": 0.6517418761693116,
+    "mae": 0.06856253053080881,
+    "signal_region_mse": 5.366532137478976,
+    "signal_region_mae": 0.3792247821219307,
+    "psnr": 1.4243494271484682,
+    "ssim": 0.045566015525699256,
+    "spectral_correlation_mae": 0.006296257178417141
+  },
+  "per_sample": [
+    {
+      "mse": 1.7591043710708618,
+      "mae": 0.4330267310142517,
+      "signal_region_mse": 16.19805335998535,
+      "signal_region_mae": 1.9486074447631836,
+      "psnr": 38.56663513183594,
+      "ssim": 0.9590594172477722,
+      "spectral_correlation_mae": 0.03386857360601425
+    },
+    {
+      "mse": 0.5233631134033203,
+      "mae": 0.3696367144584656,
+      "signal_region_mse": 3.888009786605835,
+      "signal_region_mae": 1.2706977128982544,
+      "psnr": 35.98835754394531,
+      "ssim": 0.8557367324829102,
+      "spectral_correlation_mae": 0.017857108265161514
+    },
+    {
+      "mse": 1.7496123313903809,
+      "mae": 0.49743860960006714,
+      "signal_region_mse": 12.220324516296387,
+      "signal_region_mae": 1.9621353149414062,
+      "psnr": 38.54532241821289,
+      "ssim": 0.9542433023452759,
+      "spectral_correlation_mae": 0.020809948444366455
+    },
+    {
+      "mse": 0.930536150932312,
+      "mae": 0.4318731427192688,
+      "signal_region_mse": 8.80353832244873,
+      "signal_region_mae": 1.6657872200012207,
+      "psnr": 39.91701126098633,
+      "ssim": 0.9379894733428955,
+      "spectral_correlation_mae": 0.02433149889111519
+    },
+    {
+      "mse": 0.4035748243331909,
+      "mae": 0.3176965117454529,
+      "signal_region_mse": 3.818669557571411,
+      "signal_region_mae": 1.141925573348999,
+      "psnr": 38.459678649902344,
+      "ssim": 0.8858907222747803,
+      "spectral_correlation_mae": 0.028301695361733437
+    }
+  ]
+}

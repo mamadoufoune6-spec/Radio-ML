@@ -25,8 +25,13 @@ Local experiment records retain:
 4. A separate independent-five-cube metrics JSON for the selected checkpoint.
 5. A row in `results.csv`.
 
-Only this summary and `results.csv` are published in Git. The FITS data,
-checkpoints, detailed logs, and machine-local paths remain excluded.
+Only this summary, compact result tables, and their per-cube metric JSON files
+are published in Git. The FITS data, checkpoints, detailed logs, and
+machine-local paths remain excluded.
+
+`results_tables.tex` contains publication-ready MSE-only and physics-loss
+tables. Their sample standard deviations were regenerated from the five
+per-cube fixed-mask evaluations stored in `*_table_metrics.json`.
 
 ## Device warning
 

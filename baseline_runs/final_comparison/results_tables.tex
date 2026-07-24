@@ -1,0 +1,84 @@
+\noindent\begin{minipage}{\textwidth}
+\centering
+\captionof{table}{MSE-only model metrics from five independent test cubes. Values are mean $\pm$ sample standard deviation.}
+\label{tab:independent_test_mse_models}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{lrrrrrrr}
+\toprule
+Model &
+MSE &
+MAE &
+Signal MSE &
+Signal MAE &
+PSNR &
+SSIM &
+Spectral Corr. MAE \\
+\midrule
+Linear MAE (20 epochs) &
+$27.0169 \pm 19.8801$ &
+$1.9268 \pm 0.6433$ &
+$248.1986 \pm 155.8833$ &
+$10.5057 \pm 3.3221$ &
+$24.7758 \pm 1.1994$ &
+$0.3742 \pm 0.1543$ &
+$0.4543 \pm 0.1756$ \\
+
+Conv3D MAE (40 epochs) &
+$3.0684 \pm 1.7583$ &
+$0.7348 \pm 0.1591$ &
+$26.6829 \pm 14.0859$ &
+$3.1907 \pm 0.7076$ &
+$33.6516 \pm 1.6219$ &
+$0.8170 \pm 0.0825$ &
+$0.0433 \pm 0.0131$ \\
+
+NCA H16/S8 (40 epochs) &
+$\mathbf{1.3341} \pm 0.8606$ &
+$\mathbf{0.4287} \pm 0.0847$ &
+$\mathbf{11.5158} \pm 6.9614$ &
+$\mathbf{1.8442} \pm 0.4886$ &
+$\mathbf{37.4647} \pm 1.3524$ &
+$\mathbf{0.9204} \pm 0.0417$ &
+$\mathbf{0.0258} \pm 0.0089$ \\
+\bottomrule
+\end{tabular}%
+}
+\end{minipage}
+
+\noindent\begin{minipage}{\textwidth}
+\centering
+\captionof{table}{Physics-loss model metrics from five independent test cubes. Values are mean $\pm$ sample standard deviation.}
+\label{tab:independent_test_physics_models}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{lrrrrrrr}
+\toprule
+Model &
+MSE &
+MAE &
+Signal MSE &
+Signal MAE &
+PSNR &
+SSIM &
+Spectral Corr. MAE \\
+\midrule
+Conv3D MAE + slice loss (40 epochs) &
+$2.8263 \pm 1.5805$ &
+$0.7233 \pm 0.1468$ &
+$24.2311 \pm 12.6714$ &
+$3.0296 \pm 0.6722$ &
+$33.9740 \pm 1.6674$ &
+$0.8212 \pm 0.0853$ &
+$0.0431 \pm 0.0115$ \\
+
+NCA H16/S8 + slice loss (40 epochs) &
+$\mathbf{1.0732} \pm 0.6517$ &
+$\mathbf{0.4099} \pm 0.0686$ &
+$\mathbf{8.9857} \pm 5.3665$ &
+$\mathbf{1.5978} \pm 0.3792$ &
+$\mathbf{38.2954} \pm 1.4243$ &
+$\mathbf{0.9186} \pm 0.0456$ &
+$\mathbf{0.0250} \pm 0.0063$ \\
+\bottomrule
+\end{tabular}%
+}
+\end{minipage}
