@@ -26,7 +26,16 @@ EPOCHS = 50
 CUBE_SIZE = (64, 128, 128)
 
 def parse_args(argv=None):
+    config_parser = argparse.ArgumentParser(add_help=False)
+    config_parser.add_argument("--config", default=None)
+    config_args, _ = config_parser.parse_known_args(argv)
+
     parser = argparse.ArgumentParser(description="Train the MAE radio cube model.")
+    parser.add_argument(
+        "--config",
+        default=None,
+        help="JSON file containing parser option names and values. Explicit CLI options override it.",
+    )
     parser.add_argument("--batch-size", type=int, default=BATCH_SIZE)
     parser.add_argument(
         "--val-batch-size",
@@ -138,6 +147,20 @@ def parse_args(argv=None):
     )
     parser.set_defaults(use_conv_refiner=True)
     parser.set_defaults(nca_clamp_visible=True)
+
+    if config_args.config:
+        with open(config_args.config, encoding="utf-8") as file:
+            config = json.load(file)
+        if not isinstance(config, dict):
+            raise ValueError("Training config must be a JSON object")
+        valid_options = {action.dest for action in parser._actions}
+        unknown_options = sorted(set(config) - valid_options)
+        if unknown_options:
+            raise ValueError(
+                "Unknown training config option(s): " + ", ".join(unknown_options)
+            )
+        parser.set_defaults(**config)
+
     return parser.parse_args(argv)
 
 

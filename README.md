@@ -72,30 +72,18 @@ content or machine paths. Inspect it for target leakage before reusing it.
 
 All experiment settings are command-line arguments and are stored in each
 checkpoint as `run_metadata`. For example, the strongest tested configuration
-was trained with:
+is recorded in
+[`configs/nca_slice_physics_40ep.json`](configs/nca_slice_physics_40ep.json)
+and can be launched with:
 
 ```powershell
-python train_mae.py `
-  --model-architecture nca_physics `
-  --train-root Data\phangs_alma_train `
-  --val-root Data\phangs_alma_eval `
-  --epochs 40 `
-  --batch-size 4 `
-  --val-batch-size 1 `
-  --num-workers 0 `
-  --seed 123 `
-  --eval-seed 123 `
-  --nca-hidden-channels 16 `
-  --nca-update-channels 32 `
-  --nca-steps 8 `
-  --physics-ssim-weight 0.05 `
-  --physics-moment0-weight 0 `
-  --nca-positive-emission-mse-weight 0.05 `
-  --best-checkpoint checkpoints\nca_slice_physics_best.pt `
-  --best-signal-checkpoint checkpoints\nca_slice_physics_best_signal.pt `
-  --final-checkpoint checkpoints\nca_slice_physics_final.pt `
-  --eval-history-output baseline_runs\nca_slice_physics_history.json
+python train_mae.py --config configs\nca_slice_physics_40ep.json
 ```
+
+Explicit command-line options override JSON values, for example
+`--num-workers 0`. The config captures the final hyperparameters and protocol;
+because resumed runs do not checkpoint random-generator state, it does not
+promise a bit-for-bit replay of the historical resumed training trajectory.
 
 See [TRAINING_RUNBOOK.md](TRAINING_RUNBOOK.md) for the plain-model commands,
 checkpoint behaviour, and smoke tests.
