@@ -8,6 +8,13 @@ reconstruction heads.
 This is a reconstruction/inpainting study. It does **not** predict temporal
 evolution, establish causality, or simulate the underlying astrophysics.
 
+![Held-out NCA slice-loss reconstruction across five spectral slices](baseline_runs/physics_retrain_40ep/nca_slice_physics_epoch39_independent_sample.png)
+
+*Example from an independent held-out cube using the selected 40-epoch NCA
+slice-loss checkpoint. Columns show the target, masked evaluation target,
+masked prediction, completed reconstruction, absolute evaluation error, and
+mask across five spectral slices.*
+
 ## Experiment protocol
 
 - Input cube after preprocessing: `1 x 64 x 128 x 128`
