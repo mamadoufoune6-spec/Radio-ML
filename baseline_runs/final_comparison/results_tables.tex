@@ -45,6 +45,94 @@ $\mathbf{0.0258} \pm 0.0089$ \\
 }
 \end{minipage}
 
+\begin{center}
+\begin{minipage}{0.95\textwidth}
+\centering
+
+{\large\bfseries 3 MSE-only models, 5 test cubes comparison\par}
+\vspace{0.7cm}
+
+\begin{tikzpicture}
+\begin{polaraxis}[
+    readable radar
+]
+
+\addplot+[
+    mark=none,
+    thick,
+    blue,
+    fill=blue,
+    fill opacity=0.12
+]
+coordinates {
+    (90,0.932)
+    (38.571,0.796)
+    (-12.857,0.936)
+    (-64.286,0.845)
+    (-115.714,0.699)
+    (-167.143,0.811)
+    (-218.571,0.959)
+    (90,0.932)
+};
+\addlegendentry{Conv3D MAE}
+
+\addplot+[
+    mark=none,
+    thick,
+    orange,
+    fill=orange,
+    fill opacity=0.12
+]
+coordinates {
+    (90,1.000)
+    (38.571,1.000)
+    (-12.857,1.000)
+    (-64.286,1.000)
+    (-115.714,1.000)
+    (-167.143,1.000)
+    (-218.571,1.000)
+    (90,1.000)
+};
+\addlegendentry{NCA H16/S8}
+
+\addplot+[
+    mark=none,
+    thick,
+    gray,
+    fill=gray,
+    fill opacity=0.18
+]
+coordinates {
+    (90,0.030)
+    (38.571,0.030)
+    (-12.857,0.030)
+    (-64.286,0.030)
+    (-115.714,0.030)
+    (-167.143,0.030)
+    (-218.571,0.030)
+    (90,0.030)
+};
+\addlegendentry{Linear MAE}
+
+\RadarMetricLabels
+
+\end{polaraxis}
+\end{tikzpicture}
+
+\captionof{figure}{
+Radar chart comparing three MSE-only reconstruction models on five independent
+test cubes. Each metric was independently min--max normalised across the three
+models. Error metrics were inverted before normalisation, while PSNR and SSIM
+were not inverted. Therefore, $100\%$ represents the best observed result and
+$0\%$ represents the worst observed result for each metric. A display floor of
+$3\%$ was used to keep the worst-performing trace visible. The radial scale is
+unitless and does not represent the original metric units.
+}
+\label{fig:independent_test_mse_radar}
+
+\end{minipage}
+\end{center}
+
 \noindent\begin{minipage}{\textwidth}
 \centering
 \captionof{table}{Physics-loss model metrics from five independent test cubes. Values are mean $\pm$ sample standard deviation.}
@@ -82,3 +170,74 @@ $\mathbf{0.0250} \pm 0.0063$ \\
 \end{tabular}%
 }
 \end{minipage}
+
+\begin{center}
+\begin{minipage}{0.95\textwidth}
+\centering
+
+{\large\bfseries 2 physics-loss models, 5 test cubes comparison\par}
+\vspace{0.7cm}
+
+\begin{tikzpicture}
+\begin{polaraxis}[
+    readable radar
+]
+
+\addplot+[
+    mark=none,
+    thick,
+    blue,
+    fill=blue,
+    fill opacity=0.12
+]
+coordinates {
+    (90,0.030)
+    (38.571,0.030)
+    (-12.857,0.030)
+    (-64.286,0.030)
+    (-115.714,0.030)
+    (-167.143,0.030)
+    (-218.571,0.030)
+    (90,0.030)
+};
+\addlegendentry{Conv3D MAE + slice loss}
+
+\addplot+[
+    mark=none,
+    thick,
+    orange,
+    fill=orange,
+    fill opacity=0.12
+]
+coordinates {
+    (90,1.000)
+    (38.571,1.000)
+    (-12.857,1.000)
+    (-64.286,1.000)
+    (-115.714,1.000)
+    (-167.143,1.000)
+    (-218.571,1.000)
+    (90,1.000)
+};
+\addlegendentry{NCA H16/S8 + slice loss}
+
+\RadarMetricLabels
+
+\end{polaraxis}
+\end{tikzpicture}
+
+\captionof{figure}{
+Radar chart comparing two physics-loss reconstruction models on five
+independent test cubes. Each metric was independently min--max normalised
+across the two models. Error metrics were inverted before normalisation, while
+PSNR and SSIM were not inverted. Therefore, $100\%$ represents the best
+observed result and $0\%$ represents the worst observed result for each metric.
+A display floor of $3\%$ was used to keep the worst-performing trace visible.
+The radial scale is unitless and does not represent the original metric units.
+Because only two models are compared, this normalisation shows per-metric
+ordering rather than the magnitude of the original performance difference.
+}
+\label{fig:independent_test_physics_radar}
+
+\end{minipage}
+\end{center}
