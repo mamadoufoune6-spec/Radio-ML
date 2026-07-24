@@ -146,6 +146,19 @@ The NCA slice-loss model has the best MSE and signal-region error in this
 comparison, while plain NCA has a slightly higher SSIM. No uncertainty
 intervals are claimed from only five test cubes.
 
+### Same-mask qualitative comparison
+
+The panels below use the same independent NGC4536 test cube, frequency slices
+`[0, 15, 31, 47, 63]`, and seed-123 mask. Each model masks the same 8,192
+patches. Linear MAE has no physics-loss counterpart because that variant was
+not trained.
+
+| Model | MSE-only loss | Slice-physics loss |
+|---|---|---|
+| Linear MAE | ![Linear MSE reconstruction](baseline_runs/pairwise_best_cube_figures/final_linear_mse_test_cube.png) | Not trained |
+| Conv3D MAE | ![Conv3D MSE reconstruction](baseline_runs/pairwise_best_cube_figures/final_conv3d_mse_test_cube.png) | ![Conv3D physics-loss reconstruction](baseline_runs/pairwise_best_cube_figures/final_conv3d_physics_test_cube.png) |
+| NCA H16/S8 | ![NCA MSE reconstruction](baseline_runs/pairwise_best_cube_figures/final_nca_mse_test_cube.png) | ![NCA physics-loss reconstruction](baseline_runs/pairwise_best_cube_figures/final_nca_physics_test_cube.png) |
+
 ## Repository contents
 
 - `src/`: datasets, FITS loading, MAE core, model variants, and metrics.

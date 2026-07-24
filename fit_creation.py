@@ -296,6 +296,11 @@ def main():
     assert_patch_roundtrip(x, patch_size, CUBE_SIZE)
 
     model = load_model(args.checkpoint, device, patch_size=patch_size)
+    # Model construction consumes random numbers. Reset immediately before
+    # masking so different architectures use the same evaluation mask.
+    torch.manual_seed(args.seed)
+    if device.type == "cuda":
+        torch.cuda.manual_seed_all(args.seed)
     pred, mask, _ = model(x)
     target = src.mae_model.patchify_3d(x, patch_size)
     valid_target = src.mae_model.patchify_3d(valid, patch_size)
