@@ -1,10 +1,57 @@
+# Python environments and caches
 venv/
+.venv/
 __pycache__/
 *.py[cod]
 .pytest_cache/
 .mypy_cache/
 .ruff_cache/
+
+# Editors and local agent/project state
 .vscode/
-debug/
+*.code-workspace
+Agent.md
+Project_Plan.mdx
+provisional_citations.md
+
+# Astronomical data and local splits (never commit archive products)
 Data/
+signalAlmaCuibes/
+phangs_alma_mom0/
+phangs_alma_tfits/
+test_phangs_holdout/
+*.fits
+*.fits.gz
+phangs_alma_pairs_manifest.*
+phangs_validation_*_manifest.*
+noise_normalization_stats_phangs.json
+
+# Model weights and experiment stores
 checkpoints/
+*.pt
+*.pth
+mlruns/
+mlartifacts/
+mlflow.db*
+optuna*.db
+
+# Runtime output and one-off launch helpers
+*.log
+run_*.ps1
+python_*_test.ps1
+
+# Generated reports, figures, and local reference exports
+baseline_runs/*
+!baseline_runs/final_comparison/
+!baseline_runs/final_comparison/README.md
+!baseline_runs/final_comparison/results.csv
+*.png
+*.pdf
+*_files/
+*.ris
+
+# OS and temporary files
+.DS_Store
+Thumbs.db
+*.tmp
+*.part

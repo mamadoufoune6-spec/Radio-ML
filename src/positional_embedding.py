@@ -2,10 +2,10 @@ import torch
 
 
 def _axis_sincos_position(length: int, dim: int, device=None) -> torch.Tensor:
-    if dim == 0:
-        return torch.empty(length, 0, device=device)
-    if dim % 2 != 0:
-        raise ValueError(f"Sin/cos positional dimensions must be even, got {dim}")
+    if length <= 0:
+        raise ValueError(f"Axis length must be positive, got {length}")
+    if dim < 2 or dim % 2 != 0:
+        raise ValueError(f"Sin/cos axis dimensions must be positive and even, got {dim}")
 
     position = torch.arange(length, dtype=torch.float32, device=device).unsqueeze(1)
     omega = torch.arange(dim // 2, dtype=torch.float32, device=device)
@@ -15,16 +15,22 @@ def _axis_sincos_position(length: int, dim: int, device=None) -> torch.Tensor:
 
 
 def _split_3d_pos_dims(dim: int) -> tuple[int, int, int]:
-    dims = [max((dim // 3) // 2 * 2, 0) for _ in range(3)]
-    remaining = dim - sum(dims)
+    if dim < 6 or dim % 2 != 0:
+        raise ValueError(f"3D positional embedding dimension must be even and at least 6, got {dim}")
 
-    axis = 0
-    while remaining >= 2:
-        dims[axis % 3] += 2
-        remaining -= 2
-        axis += 1
+    axis_dim = (dim // 6) * 2
+    dim_f = dim_h = dim_w = axis_dim
+    remaining = dim - 3 * axis_dim
 
-    return dims[0], dims[1], dims[2]
+    # Preserve equal capacity for the square H/W axes. With two remaining
+    # dimensions, spectral receives them; with four, H and W receive two each.
+    if remaining == 2:
+        dim_f += 2
+    elif remaining == 4:
+        dim_h += 2
+        dim_w += 2
+
+    return dim_f, dim_h, dim_w
 
 
 def build_3d_sincos_pos_embed(grid_size: tuple[int, int, int], dim: int) -> torch.Tensor:
@@ -32,6 +38,11 @@ def build_3d_sincos_pos_embed(grid_size: tuple[int, int, int], dim: int) -> torc
     Returns deterministic 3D patch positions in raster patch order: F, then H, then W.
     Shape: (1, grid_f * grid_h * grid_w, dim)
     """
+    if len(grid_size) != 3:
+        raise ValueError(f"grid_size must contain (spectral, height, width), got {grid_size}")
+    if any(not isinstance(size, int) or size <= 0 for size in grid_size):
+        raise ValueError(f"All positional grid dimensions must be positive integers, got {grid_size}")
+
     grid_f, grid_h, grid_w = grid_size
     dim_f, dim_h, dim_w = _split_3d_pos_dims(dim)
 
@@ -43,9 +54,5 @@ def build_3d_sincos_pos_embed(grid_size: tuple[int, int, int], dim: int) -> torc
     h = pos_h[None, :, None, :].expand(grid_f, grid_h, grid_w, dim_h)
     w = pos_w[None, None, :, :].expand(grid_f, grid_h, grid_w, dim_w)
     pos = torch.cat([f, h, w], dim=-1).reshape(1, grid_f * grid_h * grid_w, -1)
-
-    if pos.shape[-1] < dim:
-        pad = torch.zeros(1, pos.shape[1], dim - pos.shape[-1])
-        pos = torch.cat([pos, pad], dim=-1)
 
     return pos
