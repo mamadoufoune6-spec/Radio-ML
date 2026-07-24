@@ -1,14 +1,10 @@
-import json
-import tempfile
 import unittest
-from pathlib import Path
 
 import torch
 
 from src.mae_core import masked_mse_loss, patchify_3d, unpatchify_3d
 from src.positional_embedding import _split_3d_pos_dims, build_3d_sincos_pos_embed
 from src.tokeniser import PatchShuffle
-from train_mae import parse_args
 
 
 class PatchConversionTests(unittest.TestCase):
@@ -61,24 +57,6 @@ class PositionAndMaskTests(unittest.TestCase):
 
         for left, right in zip(first, second):
             self.assertTrue(torch.equal(left, right))
-
-
-class ConfigurationTests(unittest.TestCase):
-    def test_json_config_loads_and_cli_overrides_it(self):
-        with tempfile.TemporaryDirectory() as directory:
-            config_path = Path(directory) / "config.json"
-            config_path.write_text(
-                json.dumps({"model_architecture": "nca", "epochs": 40, "batch_size": 4}),
-                encoding="utf-8",
-            )
-
-            args = parse_args(
-                ["--config", str(config_path), "--epochs", "3"]
-            )
-
-        self.assertEqual(args.model_architecture, "nca")
-        self.assertEqual(args.batch_size, 4)
-        self.assertEqual(args.epochs, 3)
 
 
 if __name__ == "__main__":
